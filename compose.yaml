@@ -1,0 +1,14 @@
+name: taskmanager
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: tasks
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+
+volumes:
+  data:

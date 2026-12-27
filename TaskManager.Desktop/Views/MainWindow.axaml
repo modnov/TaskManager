@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TaskManager.Desktop.ViewModels"
+        xmlns:d="using:TaskManager.Domain"
+        x:Class="TaskManager.Desktop.Views.MainWindow" x:DataType="vm:MainViewModel"
+        Title="Мои задачи" Width="780" Height="570" MinWidth="420" MinHeight="330"
+        Background="#F4F6FA" Foreground="#19283C" WindowStartupLocation="CenterScreen">
+    <Window.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.done">
+            <Setter Property="TextDecorations" Value="Strikethrough" />
+            <Setter Property="Foreground" Value="#66768A" />
+        </Style>
+    </Window.Styles>
+    <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <TextBlock Text="Мои задачи" FontSize="26" FontWeight="SemiBold" />
+            <Button Grid.Column="1" Content="Обновить" Command="{Binding RefreshCommand}"
+                    IsEnabled="{Binding !IsBusy}" Background="Transparent" Foreground="#2755B5" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox Name="Input" Text="{Binding Title}" PlaceholderText="Новая задача · Enter"
+                     IsReadOnly="{Binding IsBusy}" VerticalContentAlignment="Center"
+                     CornerRadius="6" Padding="12,9" TabIndex="0">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="Добавить" Command="{Binding AddCommand}"
+                    IsEnabled="{Binding !IsBusy}" Background="#295AC5" Foreground="White"
+                    VerticalAlignment="Stretch" CornerRadius="6" Padding="18,8" />
+        </Grid>
+        <TextBlock Grid.Row="2" Text="{Binding Error}" Foreground="#B42318"
+                   TextWrapping="Wrap" Margin="0,8,0,0"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Border Grid.Row="3" Margin="0,16,0,0" CornerRadius="9" Background="White"
+                BorderBrush="#DFE5ED" BorderThickness="1" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Background="#E9EEF6" ColumnDefinitions="48,*,96,86" Height="40">
+                    <TextBlock Grid.Column="1" Text="Задача" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="Создана" FontWeight="SemiBold" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" IsEnabled="{Binding !IsBusy}" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="d:TaskItem">
+                                <Border BorderBrush="#EDF0F5" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <Grid ColumnDefinitions="48,*,96,86">
+                                        <CheckBox Margin="12,0,0,0" IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                  AutomationProperties.Name="{Binding Title}"
+                                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleCommand}"
+                                                  CommandParameter="{Binding}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap"
+                                                   Margin="0,0,10,0" Classes.done="{Binding IsCompleted}" />
+                                        <TextBlock Grid.Column="2" Foreground="#52647B"
+                                                   Text="{Binding LocalCreatedAt, StringFormat='{}{0:dd.MM.yyyy}'}" />
+                                        <Button Grid.Column="3" Content="Удалить" Background="Transparent"
+                                                Foreground="#B13240"
+                                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DeleteCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Grid.Row="1" HorizontalAlignment="Center" IsVisible="{Binding !Items.Count}"
+                           Foreground="#64748B" Text="Пока нет задач" />
+                <ProgressBar Grid.Row="1" VerticalAlignment="Top" Height="2" IsIndeterminate="True"
+                             IsVisible="{Binding IsBusy}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
